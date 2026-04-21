@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>V-QUEST - Your Personal Travel Deal Finder</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .tagline {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+            background: #5a67d8;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+            display: none;
+        }
+        .result a {
+            color: #667eea;
+            font-size: 18px;
+            word-break: break-all;
+        }
+        .disclaimer {
+            margin-top: 30px;
+            font-size: 12px;
+            color: #999;
+        }
+        .loading {
+            display: none;
+            margin-top: 20px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌍 V-QUEST</h1>
+        <p class="tagline">Your personal AI travel deal finder</p>
+        <button onclick="getDeal()">Find My Deal ✈️</button>
+        <div class="loading" id="loading">Finding the best deal for you...</div>
+        <div class="result" id="result">
+            <p>✨ Your personalized travel deal:</p>
+            <a id="dealLink" href="#" target="_blank">Click here to claim your deal</a>
+        </div>
+        <div class="disclaimer">
+            This site contains affiliate links. We may earn a commission if you book through these links.
+        </div>
+    </div>
+
+    <script>
+        function getUserId() {
+            let userId = localStorage.getItem('vquest_user_id');
+            if (!userId) {
+                userId = 'user_' + Math.random().toString(36).substr(2, 9);
+                localStorage.setItem('vquest_user_id', userId);
+            }
+            return userId;
+        }
+
+        async function getDeal() {
+            const userId = getUserId();
+            const loadingDiv = document.getElementById('loading');
+            const resultDiv = document.getElementById('result');
+            const dealLink = document.getElementById('dealLink');
+            
+            loadingDiv.style.display = 'block';
+            resultDiv.style.display = 'none';
+            
+            try {
+                const response = await fetch(`/.netlify/functions/get_link?user_id=${userId}`);
+                const data = await response.json();
+                
+                loadingDiv.style.display = 'none';
+                
+                if (data.affiliate_link) {
+                    dealLink.href = data.affiliate_link;
+                    dealLink.textContent = data.affiliate_link.length > 50 ? data.affiliate_link.substring(0, 50) + '...' : data.affiliate_link;
+                    resultDiv.style.display = 'block';
+                } else {
+                    alert('No deals available right now. Please try again.');
+                }
+            } catch (error) {
+                loadingDiv.style.display = 'none';
+                alert('Error finding deals. Please try again.');
+            }
+        }
+    </script>
+</body>
+</html>
